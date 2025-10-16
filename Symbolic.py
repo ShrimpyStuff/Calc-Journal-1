@@ -59,6 +59,35 @@ class Variable(Expression):
     def to_string(self):
         return self.name
 
+class TrigFunction(Expression):
+    def __init__(self, func_name, argument):
+        self.func_name = func_name
+        self.argument = argument
+
+    def diff(self, var):
+        if self.func_name == 'sin':
+            return TrigFunction('cos', self.argument)
+        elif self.func_name == 'cos':
+            return Constant(-1) * TrigFunction('sin', self.argument)
+        elif self.func_name == 'tan':
+            return (Constant(1) / (TrigFunction('cos', self.argument) ** Constant(2)))
+        else:
+            raise NotImplementedError(f"Differentiation for {self.func_name} not implemented")
+
+    def evaluate(self, env: dict):
+        arg_val = self.argument.evaluate(env)
+        if self.func_name == 'sin':
+            return np.sin(arg_val)
+        elif self.func_name == 'cos':
+            return np.cos(arg_val)
+        elif self.func_name == 'tan':
+            return np.tan(arg_val)
+        else:
+            raise NotImplementedError(f"Evaluation for {self.func_name} not implemented")
+
+    def to_string(self):
+        return f"{self.func_name}({self.argument.to_string()})"
+
 
 class Constant(Expression):
     def __init__(self, value):
@@ -171,7 +200,7 @@ class Power(Expression):
 
 # Usage example:
 x = Variable('x')
-f = (x * x) + Constant(3) * x + Constant(5)  # Represents x^2 + 3x + 5
+f = (x * x) + Constant(3) * x + Constant(5) + TrigFunction("cos", x)  # Represents x^2 + 3x + 5 + cos(x)
 df_dx = f.diff(x)
 print(f"Original function: {f}")
 print(f"Derivative: {df_dx}")  # Output will be verbose due to lack of simplification
@@ -186,15 +215,19 @@ x_val = 0
 y_eq = Constant(df_dx.evaluate({'x': x_val})) * (x - Constant(x_val)) + Constant(f.evaluate({'x': x_val}))
 y_eq_vals = y_eq.evaluate({'x': x1_vals})
 
+plt.rcParams["figure.figsize"] = (10, 7)
+
 plt.plot(x1_vals, y1_vals, label='Original function') # Plot original function
-plt.plot(x1_vals, y2_vals, linestyle='--', label='Derivative')  # Plot derivative with dashed line
+plt.plot(x1_vals, y2_vals, linestyle='--', label=f'Derivative')  # Plot derivative with dashed line
 plt.plot(x1_vals, y_eq_vals, linestyle=':', label='Tangent line')  # Plot tangent line with dotted line
 
 plt.grid(True)
 plt.xlabel('x')
 plt.ylabel('f(x)')
 plt.legend()
-plt.title(f'Plot of f(x) = {f}')
+plt.title(f'Plot of f(x) = {f}\n and its derivative f\'(x) = {df_dx}')
+
 plt.xlim(-10, 10)
 plt.ylim(-20, 50)
+
 plt.show()
