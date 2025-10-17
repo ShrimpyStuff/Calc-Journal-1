@@ -33,7 +33,7 @@ def function_simpson(x):
 
 lower_limit_simpson = 0
 upper_limit_simpson = 2
-num_intervals_simpson = 100000  # Must be even
+num_intervals_simpson = 1000  # Must be even
 
 result_simpsons = simpsons_rule(function_simpson, lower_limit_simpson, upper_limit_simpson, num_intervals_simpson)
 print(f"Simpson's Rule Result: {result_simpsons}")
